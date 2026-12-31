@@ -4,6 +4,11 @@ import { Theme } from "../theme.slint";
 // Commercial dark-themed dropdown selector replacing light-mode native ComboBox
 export component SelectBox inherits Rectangle {
     in property <[string]> model;
+    // Optional per-option leading icons, aligned with `model` by index.
+    // Empty (or shorter than the model) means no icon for the missing entries.
+    in property <[image]> option_icons: [];
+    // Optional per-option icon tints, aligned with `option_icons` by index.
+    in property <[color]> option_icon_colors: [];
     in-out property <int> current-index: 0;
     in property <bool> is_disabled: false;
     in property <length> font_size: Theme.font_caption;
@@ -26,6 +31,16 @@ export component SelectBox inherits Rectangle {
         padding-left: 10px;
         padding-right: 10px;
         spacing: 8px;
+
+        if root.option_icons.length > root.safe_index : VerticalLayout {
+            alignment: center;
+            Image {
+                source: root.option_icons[root.safe_index];
+                width: 14px;
+                height: 14px;
+                colorize: root.is_disabled ? Theme.text_faint : (root.option_icon_colors.length > root.safe_index ? root.option_icon_colors[root.safe_index] : Theme.text_secondary);
+            }
+        }
 
         VerticalLayout {
             alignment: center;
@@ -122,6 +137,16 @@ export component SelectBox inherits Rectangle {
                             padding-left: 10px;
                             padding-right: 10px;
                             spacing: 8px;
+
+                            if root.option_icons.length > idx : VerticalLayout {
+                                alignment: center;
+                                Image {
+                                    source: root.option_icons[idx];
+                                    width: 14px;
+                                    height: 14px;
+                                    colorize: root.option_icon_colors.length > idx ? root.option_icon_colors[idx] : (idx == root.safe_index ? Theme.accent_lime : Theme.text_muted);
+                                }
+                            }
 
                             VerticalLayout {
                                 alignment: center;

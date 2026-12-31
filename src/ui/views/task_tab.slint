@@ -1,0 +1,472 @@
+import { ScrollView } from "std-widgets.slint";
+import { AppData, AppLogic, Theme } from "../globals.slint";
+import { ActionButton } from "../components/action_button.slint";
+import { ToggleSwitch } from "../components/toggle_switch.slint";
+import { SelectBox } from "../components/select_box.slint";
+import { RangeSlider } from "../components/range_slider.slint";
+import { SettingsSection, SettingsRow } from "../components/settings_section.slint";
+
+export component TaskTab inherits ScrollView {
+    VerticalLayout {
+        padding-left: 24px;
+        padding-right: 24px;
+        padding-top: 18px;
+        padding-bottom: 32px;
+        spacing: 20px;
+        alignment: start;
+
+        HorizontalLayout {
+            padding-left: 2px;
+            spacing: 10px;
+            alignment: start;
+
+            VerticalLayout {
+                alignment: center;
+                spacing: 2px;
+                horizontal-stretch: 1;
+                Text {
+                    text: "Task";
+                    font-size: Theme.font_title + 2px;
+                    font-weight: 700;
+                    color: Theme.text_heading;
+                }
+                Text {
+                    text: "Conversion job for Run Task — set the workflow and its video / audio parameters here, then run it from the queue.";
+                    font-size: Theme.font_caption;
+                    color: Theme.text_muted;
+                    wrap: word-wrap;
+                }
+            }
+
+            VerticalLayout {
+                alignment: center;
+                Text {
+                    text: AppData.is_processing ? "Running — edits apply to the next run" : (AppData.queue.length == 0 ? "No files queued" : AppData.queue.length == 1 ? "1 file queued" : AppData.queue.length + " files queued");
+                    font-size: Theme.font_badge;
+                    font-weight: 600;
+                    color: AppData.is_processing ? Theme.accent_amber : Theme.text_secondary;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        SettingsSection {
+            heading: "Output";
+
+            SettingsRow {
+                icon_source: @image-url("../icons/folder.svg");
+                title: "Default destination folder";
+                subtitle: AppData.output_directory == "Same as source" ? "Save exported files alongside source media by default" : AppData.output_directory;
+                elide_subtitle: true;
+
+                HorizontalLayout {
+                    alignment: end;
+                    spacing: 8px;
+
+                    ActionButton {
+                        width: 112px;
+                        height: Theme.btn_height_md;
+                        title: "Change...";
+                        icon_source: @image-url("../icons/folder.svg");
+                        has_icon: true;
+                        icon_size: 12px;
+                        font_size: Theme.font_badge;
+                        fill_color: Theme.btn_neutral_bg;
+                        hover_color: Theme.btn_neutral_hover;
+                        text_color: Theme.btn_neutral_text;
+                        border_col: Theme.btn_neutral_border;
+                        hover_border_col: Theme.input_hover_border;
+                        normal_border_width: 1px;
+                        clicked => { AppLogic.select_output_dir(); }
+                    }
+
+                    ActionButton {
+                        width: 82px;
+                        height: Theme.btn_height_md;
+                        title: "Open";
+                        icon_source: @image-url("../icons/folder-open.svg");
+                        has_icon: true;
+                        icon_size: 12px;
+                        font_size: Theme.font_badge;
+                        fill_color: Theme.btn_neutral_bg;
+                        hover_color: Theme.btn_neutral_hover;
+                        text_color: Theme.text_secondary;
+                        border_col: Theme.btn_neutral_border;
+                        hover_border_col: Theme.input_hover_border;
+                        normal_border_width: 1px;
+                        clicked => { AppLogic.open_output_dir(); }
+                    }
+                }
+            }
+        }
+
+        // Video / audio parameter sections only make sense for workflows that
+        // encode that stream; audio-only and subtitle jobs hide the video
+        // section, video-only extraction hides the audio section. The encoder
+        // ignores irrelevant parameters, so this is presentation only.
+        SettingsSection {
+            heading: "Workflow";
+
+            SettingsRow {
+                icon_source: @image-url("../icons/video.svg");
+                icon_tint: Theme.accent_lime;
+                icon_tile_bg: Theme.accent_surface;
+                title: "Primary workflow task";
+                subtitle: "Default video / audio encoding workflow and compression codec used by Run Task";
+
+                SelectBox {
+                    width: 248px;
+                    height: Theme.btn_height_md;
+                    model: [
+                        "H.264 (AVC) — Universal Web",
+                        "H.265 (HEVC) — High Efficiency",
+                        "AV1 — Next-Gen Open Video",
+                        "Apple ProRes — Editing Intermediate",
+                        "Avid DNxHD / DNxHR — Broadcast NLE",
+                        "VP9 — Open Web Codec",
+                        "Rewrap / Remux (No Re-encode)",
+                        "Lossless Cut (Instant Trim)",
+                        "Extract Video Track Only",
+                        "Extract Audio Track Only",
+                        "Audio Normalization (EBU R128)",
+                        "Audio Conversion (AAC/MP3/FLAC)",
+                        "Extract Subtitle Stream (.srt)"
+                    ];
+                    // Per-workflow kind icon, aligned with the model above:
+                    // video codecs / video extract, film (both streams),
+                    // audio workflows, and CC for the subtitle extract.
+                    option_icons: [
+                        @image-url("../icons/video.svg"),
+                        @image-url("../icons/video.svg"),
+                        @image-url("../icons/video.svg"),
+                        @image-url("../icons/video.svg"),
+                        @image-url("../icons/video.svg"),
+                        @image-url("../icons/video.svg"),
+                        @image-url("../icons/film.svg"),
+                        @image-url("../icons/film.svg"),
+                        @image-url("../icons/video.svg"),
+                        @image-url("../icons/audio.svg"),
+                        @image-url("../icons/audio.svg"),
+                        @image-url("../icons/audio.svg"),
+                        @image-url("../icons/cc.svg")
+                    ];
+                    option_icon_colors: [
+                        Theme.accent_lime, Theme.accent_lime, Theme.accent_lime,
+                        Theme.accent_lime, Theme.accent_lime, Theme.accent_lime,
+                        Theme.text_secondary, Theme.text_secondary,
+                        Theme.accent_lime,
+                        Theme.accent_purple, Theme.accent_purple, Theme.accent_purple,
+                        Theme.accent_amber
+                    ];
+                    current-index <=> AppData.function_index;
+                    selected(_) => { AppLogic.save_settings(); }
+                }
+            }
+        }
+
+        if AppData.function_index != 9 && AppData.function_index != 10 && AppData.function_index != 11 && AppData.function_index != 12 : SettingsSection {
+            heading: "Video";
+
+            SettingsRow {
+                icon_source: @image-url("../icons/zap.svg");
+                icon_tint: Theme.accent_green;
+                icon_tile_bg: Theme.emerald_surface;
+                title: "Hardware acceleration";
+                subtitle: "Accelerate encoding pipelines using dedicated GPU silicon";
+
+                SelectBox {
+                    width: 248px;
+                    height: Theme.btn_height_md;
+                    model: [
+                        "Auto Detect (Recommended)",
+                        "NVIDIA NVENC (CUDA)",
+                        "Intel QuickSync (QSV)",
+                        "AMD AMF",
+                        "Apple VideoToolbox",
+                        "CPU Software Only"
+                    ];
+                    current-index <=> AppData.hw_accel_index;
+                    selected(_) => { AppLogic.save_settings(); }
+                }
+            }
+
+            SettingsRow {
+                icon_source: @image-url("../icons/sliders.svg");
+                title: "Rate control mode";
+                subtitle: "Constant Quality (CRF) for fidelity vs Target Bitrate for fixed file size";
+
+                SelectBox {
+                    width: 248px;
+                    height: Theme.btn_height_md;
+                    model: ["Constant Quality (CRF)", "Target Bitrate (ABR)"];
+                    current-index <=> AppData.rate_control_index;
+                    selected(_) => { AppLogic.save_settings(); }
+                }
+            }
+
+            SettingsRow {
+                icon_source: @image-url("../icons/sliders.svg");
+                title: AppData.rate_control_index == 0 ? "Target CRF quality" : "Target video bitrate";
+                subtitle: AppData.rate_control_index == 0 ?
+                    "0 = lossless, 18 = high fidelity, 23 = balanced, 28 = compact" :
+                    "Average stream bandwidth allocated for encoding";
+
+                HorizontalLayout {
+                    alignment: end;
+
+                    if AppData.rate_control_index == 0 : HorizontalLayout {
+                        width: 248px;
+                        spacing: 10px;
+                        alignment: end;
+
+                        VerticalLayout {
+                            width: 180px;
+                            alignment: center;
+                            RangeSlider {
+                                width: 180px;
+                                maximum: 51.0;
+                                value <=> AppData.crf_value;
+                                released(_) => { AppLogic.save_settings(); }
+                            }
+                        }
+
+                        Rectangle {
+                            width: 58px;
+                            height: Theme.btn_height_sm;
+                            border-radius: Theme.radius_sm;
+                            background: Theme.accent_surface;
+                            border-width: 1px;
+                            border-color: Theme.accent_border;
+                            HorizontalLayout {
+                                alignment: center;
+                                Text {
+                                    text: "CRF " + Math.round(AppData.crf_value);
+                                    font-size: Theme.font_badge;
+                                    font-weight: 700;
+                                    font-family: Theme.font_mono;
+                                    color: Theme.accent_lime;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                    }
+
+                    if AppData.rate_control_index == 1 : SelectBox {
+                        width: 248px;
+                        height: Theme.btn_height_md;
+                        model: [
+                            "12000 kbps (4K/High)",
+                            "8000 kbps (1080p60)",
+                            "6000 kbps (1080p30)",
+                            "4000 kbps (720p)",
+                            "2500 kbps (Web)",
+                            "1500 kbps (Mobile)"
+                        ];
+                        current-index <=> AppData.video_bitrate_index;
+                        selected(_) => { AppLogic.save_settings(); }
+                    }
+                }
+            }
+
+            SettingsRow {
+                icon_source: @image-url("../icons/clock.svg");
+                title: "Encoder preset & speed";
+                subtitle: "Trade-off between compression speed and file density (medium recommended)";
+
+                SelectBox {
+                    width: 248px;
+                    height: Theme.btn_height_md;
+                    model: ["ultrafast", "faster", "fast", "medium", "slow", "veryslow"];
+                    current-index <=> AppData.preset_index;
+                    selected(_) => { AppLogic.save_settings(); }
+                }
+            }
+
+            SettingsRow {
+                icon_source: @image-url("../icons/film.svg");
+                title: "Resolution scaling";
+                subtitle: "Conform or downscale output frame dimensions";
+
+                SelectBox {
+                    width: 248px;
+                    height: Theme.btn_height_md;
+                    model: [
+                        "Original Source",
+                        "4K UHD (3840x2160)",
+                        "1440p QHD (2560x1440)",
+                        "1080p Full HD (1920x1080)",
+                        "720p HD (1280x720)",
+                        "480p SD (854x480)"
+                    ];
+                    current-index <=> AppData.resolution_index;
+                    selected(_) => { AppLogic.save_settings(); }
+                }
+            }
+
+            SettingsRow {
+                icon_source: @image-url("../icons/monitor.svg");
+                title: "Framerate conform";
+                subtitle: "Output cadence and target frames per second";
+
+                SelectBox {
+                    width: 248px;
+                    height: Theme.btn_height_md;
+                    model: [
+                        "Original Source",
+                        "23.976 fps (Cinema)",
+                        "24.0 fps (Film)",
+                        "25.0 fps (PAL)",
+                        "29.97 fps (NTSC)",
+                        "30.0 fps (Standard)",
+                        "50.0 fps (PAL High)",
+                        "59.94 fps (NTSC High)",
+                        "60.0 fps (Smooth)"
+                    ];
+                    current-index <=> AppData.fps_index;
+                    selected(_) => { AppLogic.save_settings(); }
+                }
+            }
+
+            SettingsRow {
+                icon_source: @image-url("../icons/layers.svg");
+                title: "Deinterlacing filter";
+                subtitle: "Eliminate comb artifacts from interlaced television and camera footage";
+
+                SelectBox {
+                    width: 248px;
+                    height: Theme.btn_height_md;
+                    model: [
+                        "None (Keep Progressive)",
+                        "YADIF (Deinterlace)",
+                        "BBDenoise + Deinterlace"
+                    ];
+                    current-index <=> AppData.deinterlace_index;
+                    selected(_) => { AppLogic.save_settings(); }
+                }
+            }
+
+            SettingsRow {
+                icon_source: @image-url("../icons/globe.svg");
+                title: "Web FastStart optimization";
+                subtitle: "Moves the MP4 moov atom to the beginning of the file for instant streaming";
+
+                HorizontalLayout {
+                    alignment: end;
+                    ToggleSwitch {
+                        checked <=> AppData.faststart;
+                        toggled(v) => { AppLogic.set_faststart(v); }
+                    }
+                }
+            }
+
+            SettingsRow {
+                icon_source: @image-url("../icons/film.svg");
+                title: "Output container format";
+                subtitle: "Default container wrapper (.mp4, .mkv, .mov, .webm, .avi, .ts)";
+
+                SelectBox {
+                    width: 248px;
+                    height: Theme.btn_height_md;
+                    model: [
+                        ".mp4 (Standard MPEG-4)",
+                        ".mkv (Matroska Multi-Track)",
+                        ".mov (Apple QuickTime)",
+                        ".webm (HTML5 WebM)",
+                        ".avi (Legacy Windows)",
+                        ".ts (MPEG-TS Transport)"
+                    ];
+                    current-index <=> AppData.container_index;
+                    selected(_) => { AppLogic.save_settings(); }
+                }
+            }
+        }
+
+        if AppData.function_index != 8 && AppData.function_index != 12 : SettingsSection {
+            heading: "Audio";
+
+            SettingsRow {
+                icon_source: @image-url("../icons/audio.svg");
+                icon_tint: Theme.accent_purple;
+                icon_tile_bg: Theme.purple_surface;
+                title: "Default audio codec";
+                subtitle: "Compression format for exported audio tracks (AAC is universal for MP4)";
+
+                SelectBox {
+                    width: 248px;
+                    height: Theme.btn_height_md;
+                    model: [
+                        "AAC (Universal MP4 Standard)",
+                        "MP3 (Audio Files & Legacy AVI)",
+                        "Opus (Low Latency / High Fidelity)",
+                        "FLAC (Lossless Studio)",
+                        "WAV (Linear PCM Uncompressed)",
+                        "Passthrough Copy (Original Stream)"
+                    ];
+                    current-index <=> AppData.audio_codec_index;
+                    selected(_) => { AppLogic.save_settings(); }
+                }
+            }
+
+            SettingsRow {
+                icon_source: @image-url("../icons/sliders.svg");
+                title: "Audio encoding bitrate";
+                subtitle: "Target bitrate allocated per channel for lossy audio formats";
+
+                SelectBox {
+                    width: 248px;
+                    height: Theme.btn_height_md;
+                    model: [
+                        "320 kbps (Maximum Fidelity)",
+                        "256 kbps (Studio Quality)",
+                        "192 kbps (Standard Quality)",
+                        "128 kbps (Compact Web)",
+                        "96 kbps (Speech Optimized)"
+                    ];
+                    current-index <=> AppData.audio_bitrate_index;
+                    selected(_) => { AppLogic.save_settings(); }
+                }
+            }
+
+            SettingsRow {
+                icon_source: @image-url("../icons/wave.svg");
+                title: "Sample rate frequency";
+                subtitle: "Audio clock frequency conform (48 kHz is cinema/video standard)";
+
+                SelectBox {
+                    width: 248px;
+                    height: Theme.btn_height_md;
+                    model: [
+                        "Keep Source Frequency",
+                        "48.0 kHz (Cinema & Video)",
+                        "44.1 kHz (CD Audio Standard)",
+                        "96.0 kHz (Hi-Res Studio)"
+                    ];
+                    current-index <=> AppData.audio_sample_rate_index;
+                    selected(_) => { AppLogic.save_settings(); }
+                }
+            }
+
+            SettingsRow {
+                icon_source: @image-url("../icons/volume-2.svg");
+                title: "Broadcast loudness normalization";
+                subtitle: "Conform loudness levels to broadcast and streaming standards (EBU R128 / LUFS)";
+
+                SelectBox {
+                    width: 248px;
+                    height: Theme.btn_height_md;
+                    model: [
+                        "Disabled (Preserve Dynamic Range)",
+                        "EBU R128 TV Broadcast (-23 LUFS)",
+                        "YouTube & Web Video (-14 LUFS)",
+                        "Podcasts & Speech (-16 LUFS)",
+                        "Apple Music Standard (-16 LUFS)"
+                    ];
+                    current-index <=> AppData.normalize_index;
+                    selected(_) => { AppLogic.save_settings(); }
+                }
+            }
+        }
+
+
+    }
+}

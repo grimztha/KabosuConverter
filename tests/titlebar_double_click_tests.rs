@@ -147,9 +147,17 @@ fn test_titlebar_drag_and_window_controls() {
     assert_eq!(
         app_data.get_active_tab(),
         2,
-        "Tab should switch to Transcoder (2)"
+        "Tab should switch to Settings (2)"
     );
     assert_eq!(tab_invocations.load(Ordering::SeqCst), 2);
+
+    app_logic.invoke_switch_tab(3);
+    assert_eq!(
+        app_data.get_active_tab(),
+        3,
+        "Tab should switch to Task (3)"
+    );
+    assert_eq!(tab_invocations.load(Ordering::SeqCst), 3);
 
     // 5. Verify dynamic titlebar hit-test bounds for the tabs pill
     let tabs_start_expanded = ui.get_tabs_hit_start();

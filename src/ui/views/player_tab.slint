@@ -858,8 +858,8 @@ export component PlayerTab inherits VerticalLayout {
                 ActionButton {
                     width: 118px;
                     height: Theme.btn_height_sm;
-                    title: "Codec Settings";
-                    icon_source: @image-url("../icons/settings.svg");
+                    title: "Task Settings";
+                    icon_source: @image-url("../icons/film.svg");
                     has_icon: true;
                     icon_size: 12px;
                     fill_color: Theme.btn_neutral_bg;
@@ -869,7 +869,7 @@ export component PlayerTab inherits VerticalLayout {
                     hover_border_col: Theme.input_hover_border;
                     normal_border_width: 1px;
                     font_size: Theme.font_badge;
-                    clicked => { AppLogic.switch_tab(2); }
+                    clicked => { AppLogic.switch_tab(3); }
                 }
             }
 

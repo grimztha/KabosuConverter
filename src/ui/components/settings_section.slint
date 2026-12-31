@@ -1,0 +1,102 @@
+import { Theme } from "../theme.slint";
+
+export component SettingIconTile inherits VerticalLayout {
+    in property <image> icon_source;
+    in property <color> tint: Theme.text_secondary;
+    in property <color> tile_bg: Theme.card_secondary_bg;
+    alignment: center;
+    width: 32px;
+
+    Rectangle {
+        width: 30px;
+        height: 30px;
+        border-radius: 7px;
+        background: root.tile_bg;
+        border-width: 1px;
+        border-color: Theme.card_border;
+
+        Image {
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            source: root.icon_source;
+            width: 15px;
+            height: 15px;
+            colorize: root.tint;
+        }
+    }
+}
+
+export component SettingsSection inherits VerticalLayout {
+    in property <string> heading;
+    spacing: 8px;
+
+    Text {
+        text: root.heading;
+        font-size: Theme.font_body;
+        font-weight: 700;
+        color: Theme.text_heading;
+    }
+
+    Rectangle {
+        border-radius: Theme.radius_lg;
+        background: Theme.card_bg;
+        border-width: 1px;
+        border-color: Theme.card_border;
+
+        VerticalLayout {
+            padding-top: 4px;
+            padding-bottom: 4px;
+            spacing: 2px;
+            @children
+        }
+    }
+}
+
+export component SettingsRow inherits HorizontalLayout {
+    in property <image> icon_source;
+    in property <color> icon_tint: Theme.text_secondary;
+    in property <color> icon_tile_bg: Theme.card_secondary_bg;
+    in property <string> title;
+    in property <string> subtitle;
+    in property <length> v_pad: 11px;
+    in property <length> text_spacing: 2px;
+    in property <bool> elide_subtitle: false;
+
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-top: root.v_pad;
+    padding-bottom: root.v_pad;
+    spacing: 14px;
+
+    SettingIconTile {
+        icon_source: root.icon_source;
+        tint: root.icon_tint;
+        tile_bg: root.icon_tile_bg;
+    }
+
+    VerticalLayout {
+        alignment: center;
+        horizontal-stretch: 1;
+        min-width: 0px;
+        spacing: root.text_spacing;
+
+        Text {
+            text: root.title;
+            font-size: Theme.font_body;
+            font-weight: 600;
+            color: Theme.text_primary;
+        }
+
+        Text {
+            text: root.subtitle;
+            font-size: Theme.font_badge;
+            color: Theme.text_muted;
+            overflow: root.elide_subtitle ? elide : clip;
+        }
+    }
+
+    VerticalLayout {
+        alignment: center;
+        @children
+    }
+}

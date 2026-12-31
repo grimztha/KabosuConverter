@@ -12,6 +12,7 @@ import { WindowControls } from "components/window_controls.slint";
 import { PlayerTab } from "views/player_tab.slint";
 import { DownloaderTab } from "views/downloader_tab.slint";
 import { TranscoderTab } from "views/transcoder_tab.slint";
+import { TaskTab } from "views/task_tab.slint";
 import { EditPanel } from "views/edit_panel.slint";
 import { QueuePanel } from "views/queue_panel.slint";
 
@@ -239,11 +240,20 @@ export component MainWindow inherits Window {
 
                                     WorkspaceTabButton {
                                         label: "View & Edit";
-                                        icon_source: @image-url("icons/film.svg");
+                                        icon_source: @image-url("icons/scissors.svg");
                                         active: AppData.active_tab == 1;
                                         show_dot: AppData.has_active_trim;
                                         dot_color: Theme.accent_amber;
                                         clicked => { AppLogic.switch_tab(1); }
+                                    }
+
+                                    WorkspaceTabButton {
+                                        label: "Task";
+                                        icon_source: @image-url("icons/film.svg");
+                                        active: AppData.active_tab == 3;
+                                        show_dot: AppData.queue.length > 0;
+                                        dot_color: Theme.accent_lime;
+                                        clicked => { AppLogic.switch_tab(3); }
                                     }
 
                                     WorkspaceTabButton {
@@ -305,6 +315,7 @@ export component MainWindow inherits Window {
                             request_focus => { fs.focus(); }
                         }
                         if AppData.active_tab == 2 : TranscoderTab {}
+                        if AppData.active_tab == 3 : TaskTab {}
                     }
 
                     // RIGHT-SIDE EXPANDABLE / COLLAPSIBLE EDITING COLUMN

@@ -485,33 +485,58 @@ export component QueuePanel inherits Rectangle {
             }
         }
 
-        // PRIMARY HERO CTA: RUN TASK (Full-width inset for balanced commercial hierarchy)
-        if !AppData.is_processing : ActionButton {
+        // PRIMARY HERO CTA: RUN TASK + media icon button opening the Task page
+        // (conversion job parameters). The icon button stays visible while a
+        // run is active so the next job can be prepared without cancelling.
+        HorizontalLayout {
             height: Theme.btn_height_lg;
-            title: "Run Task";
-            icon_source: @image-url("../icons/play.svg");
-            has_icon: true;
-            fill_color: Theme.accent_primary;
-            hover_color: Theme.accent_primary_hover;
-            pressed_color: Theme.accent_primary_pressed;
-            text_color: Theme.text_on_accent;
-            is_disabled: AppData.queue.length == 0;
-            font_size: Theme.font_body;
-            btn_radius: Theme.radius_md;
-            clicked => { AppLogic.run_task(); }
-        }
+            spacing: 6px;
 
-        if AppData.is_processing : ActionButton {
-            height: Theme.btn_height_lg;
-            title: "Stop / Cancel";
-            icon_source: @image-url("../icons/stop.svg");
-            has_icon: true;
-            fill_color: Theme.accent_red_solid;
-            hover_color: Theme.accent_red_hover;
-            text_color: #ffffff;
-            font_size: Theme.font_body;
-            btn_radius: Theme.radius_md;
-            clicked => { AppLogic.cancel_processing(); }
+            if !AppData.is_processing : ActionButton {
+                min-width: 0px;
+                horizontal-stretch: 1;
+                height: Theme.btn_height_lg;
+                title: "Run Task";
+                icon_source: @image-url("../icons/play.svg");
+                has_icon: true;
+                fill_color: Theme.accent_primary;
+                hover_color: Theme.accent_primary_hover;
+                pressed_color: Theme.accent_primary_pressed;
+                text_color: Theme.text_on_accent;
+                is_disabled: AppData.queue.length == 0;
+                font_size: Theme.font_body;
+                btn_radius: Theme.radius_md;
+                clicked => { AppLogic.run_task(); }
+            }
+
+            if AppData.is_processing : ActionButton {
+                min-width: 0px;
+                horizontal-stretch: 1;
+                height: Theme.btn_height_lg;
+                title: "Stop / Cancel";
+                icon_source: @image-url("../icons/stop.svg");
+                has_icon: true;
+                fill_color: Theme.accent_red_solid;
+                hover_color: Theme.accent_red_hover;
+                text_color: #ffffff;
+                font_size: Theme.font_body;
+                btn_radius: Theme.radius_md;
+                clicked => { AppLogic.cancel_processing(); }
+            }
+
+            IconButton {
+                btn_width: Theme.btn_height_lg;
+                btn_height: Theme.btn_height_lg;
+                icon_source: @image-url("../icons/film.svg");
+                has_icon: true;
+                icon_size: 16px;
+                text_color: AppData.active_tab == 3 ? Theme.accent_lime : Theme.text_secondary;
+                normal_bg: AppData.active_tab == 3 ? Theme.accent_surface : Theme.card_secondary_bg;
+                hover_bg: Theme.accent_surface_hover;
+                normal_border: AppData.active_tab == 3 ? Theme.accent_border : Theme.card_border;
+                normal_border_width: 1px;
+                clicked => { AppLogic.switch_tab(3); }
+            }
         }
     }
 }
